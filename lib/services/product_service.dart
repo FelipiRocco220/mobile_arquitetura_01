@@ -7,15 +7,16 @@ class ProductService {
 
   Future<List<Product>> getProducts() async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/products'),
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/products'),
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        final products = (data['products'] as List)
-            .map((p) => Product.fromJson(p))
-            .toList();
+        final products =
+            (data['products'] as List).map((p) => Product.fromJson(p)).toList();
         return products;
       } else {
         throw Exception('Erro ao buscar produtos: ${response.statusCode}');
@@ -27,9 +28,11 @@ class ProductService {
 
   Future<Product> getProductById(int id) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/products/$id'),
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/products/$id'),
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);

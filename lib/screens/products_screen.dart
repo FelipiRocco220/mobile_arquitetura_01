@@ -13,8 +13,8 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  static const Color _shopeeOrange = Color(0xFFEE4D2D);
-  static const Color _pageBackground = Color(0xFFF5F5F5);
+  static const Color _primaryBlue = Color(0xFF1F1D4E);
+  static const Color _lightBlue = Color(0xFFABB9DE);
 
   @override
   void initState() {
@@ -26,196 +26,106 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => false,
+    return PopScope(
+      canPop: false,
       child: Scaffold(
-        backgroundColor: _pageBackground,
+        appBar: AppBar(
+          title: const Text('Produtos'),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leading: Builder(
+            builder: (context) {
+              return IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              );
+            },
+          ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Center(
+                child: Consumer<AuthProvider>(
+                  builder: (context, authProvider, _) {
+                    return Text(
+                      authProvider.user?.username ?? '',
+                      style: const TextStyle(fontSize: 14),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
         drawer: _buildDrawer(context),
         body: Consumer<ProductProvider>(
           builder: (context, productProvider, _) {
-            return CustomScrollView(
-              slivers: [
-                _buildHeader(context),
-                if (productProvider.isLoading)
-                  const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (productProvider.error != null)
-                  SliverFillRemaining(
-                    child: _ErrorState(message: productProvider.error!),
-                  )
-                else if (productProvider.products.isEmpty)
-                  const SliverFillRemaining(
-                    child: Center(child: Text('Nenhum produto disponível')),
-                  )
-                else ...[
-                  SliverToBoxAdapter(
-                    child: _HighlightsSection(
-                      products: productProvider.products.take(6).toList(),
-                      onProductTap: _openProduct,
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Container(
-                      margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        border: Border(
-                          bottom: BorderSide(color: _shopeeOrange, width: 3),
-                        ),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'DESCOBERTAS DO DIA',
-                          style: TextStyle(
-                            color: _shopeeOrange,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 18),
-                    sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) {
-                        final columns = _columnCount(
-                          constraints.crossAxisExtent,
-                        );
-                        return SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: columns,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
-                            childAspectRatio: 0.58,
-                          ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final product = productProvider.products[index];
-                              return _ProductCard(
-                                product: product,
-                                onTap: () => _openProduct(product),
-                              );
-                            },
-                            childCount: productProvider.products.length,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
+            if (productProvider.isLoading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
 
-  Widget _buildHeader(BuildContext context) {
-    return SliverAppBar(
-      pinned: true,
-      automaticallyImplyLeading: false,
-      backgroundColor: _shopeeOrange,
-      expandedHeight: 118,
-      collapsedHeight: 86,
-      toolbarHeight: 86,
-      flexibleSpace: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Builder(
-                    builder: (context) {
-                      return IconButton(
-                        onPressed: () => Scaffold.of(context).openDrawer(),
-                        icon: const Icon(Icons.menu, color: Colors.white),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.shopping_bag_outlined,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'Shopee',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  Consumer<AuthProvider>(
-                    builder: (context, authProvider, _) {
-                      return Text(
-                        authProvider.user?.username ?? '',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.shopping_cart_outlined,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Row(
+            if (productProvider.error != null) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const SizedBox(width: 12),
-                    Icon(Icons.search, color: Colors.grey.shade600, size: 22),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Buscar na Shopee',
-                        style: TextStyle(
-                          color: Color(0xFF777777),
-                          fontSize: 14,
-                        ),
-                      ),
+                    const Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: Colors.red,
                     ),
-                    Container(
-                      height: 34,
-                      width: 48,
-                      margin: const EdgeInsets.only(right: 4),
-                      decoration: BoxDecoration(
-                        color: _shopeeOrange,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: const Icon(
-                        Icons.search,
-                        color: Colors.white,
-                        size: 21,
-                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      productProvider.error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
+              );
+            }
+
+            if (productProvider.products.isEmpty) {
+              return const Center(
+                child: Text('Nenhum produto disponível'),
+              );
+            }
+
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(10),
+                  sliver: SliverLayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = _columnCount(
+                        constraints.crossAxisExtent,
+                      );
+                      return SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: 0.58,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            final product = productProvider.products[index];
+                            return _ProductCard(
+                              product: product,
+                              onTap: () => _openProduct(product),
+                            );
+                          },
+                          childCount: productProvider.products.length,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -229,7 +139,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
           Consumer<AuthProvider>(
             builder: (context, authProvider, _) {
               return DrawerHeader(
-                decoration: const BoxDecoration(color: _shopeeOrange),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -297,108 +209,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 }
 
-class _HighlightsSection extends StatelessWidget {
-  final List<Product> products;
-  final ValueChanged<Product> onProductTap;
-
-  const _HighlightsSection({
-    required this.products,
-    required this.onProductTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 16),
-      color: Colors.white,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 14),
-            child: Text(
-              'DESTAQUES PARA VOCÊ',
-              style: TextStyle(
-                color: _ProductsScreenState._shopeeOrange,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 178,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: products.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final product = products[index];
-                return InkWell(
-                  onTap: () => onProductTap(product),
-                  child: SizedBox(
-                    width: 132,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Stack(
-                          children: [
-                            _ProductImage(
-                              imageUrl: product.thumbnail,
-                              height: 118,
-                              width: 132,
-                            ),
-                            const Positioned(
-                              left: 0,
-                              top: 0,
-                              child: _TopBadge(),
-                            ),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 4),
-                                color: Colors.black38,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${product.stock}+ vendidos',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          product.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF333333),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ProductCard extends StatelessWidget {
+  static const Color _primaryBlue = _ProductsScreenState._primaryBlue;
+  static const Color _lightBlue = _ProductsScreenState._lightBlue;
+
   final Product product;
   final VoidCallback onTap;
 
@@ -441,7 +255,7 @@ class _ProductCard extends StatelessWidget {
                         right: 6,
                         bottom: 6,
                         child: Material(
-                          color: Colors.black45,
+                          color: Colors.black38,
                           shape: const CircleBorder(),
                           child: IconButton(
                             visualDensity: VisualDensity.compact,
@@ -453,9 +267,7 @@ class _ProductCard extends StatelessWidget {
                               isFavorite
                                   ? Icons.favorite
                                   : Icons.favorite_border,
-                              color: isFavorite
-                                  ? _ProductsScreenState._shopeeOrange
-                                  : Colors.white,
+                              color: isFavorite ? _lightBlue : Colors.white,
                               size: 20,
                             ),
                             onPressed: () {
@@ -479,7 +291,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF222222),
+                            color: _primaryBlue,
                             fontSize: 13,
                             height: 1.18,
                           ),
@@ -493,15 +305,15 @@ class _ProductCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: _ProductsScreenState._shopeeOrange,
+                                color: _lightBlue,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                               child: const Text(
                                 'Indicado',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: _primaryBlue,
                                   fontSize: 9,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -512,7 +324,7 @@ class _ProductCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Color(0xFF777777),
+                                  color: _primaryBlue,
                                   fontSize: 10,
                                 ),
                               ),
@@ -525,7 +337,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: _ProductsScreenState._shopeeOrange,
+                            color: _primaryBlue,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -535,14 +347,14 @@ class _ProductCard extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.star,
-                              color: Color(0xFFFFC107),
+                              color: _lightBlue,
                               size: 13,
                             ),
                             const SizedBox(width: 2),
                             Text(
                               product.rating.toStringAsFixed(1),
                               style: const TextStyle(
-                                color: Color(0xFF666666),
+                                color: _primaryBlue,
                                 fontSize: 11,
                               ),
                             ),
@@ -554,7 +366,7 @@ class _ProductCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.right,
                                 style: const TextStyle(
-                                  color: Color(0xFF666666),
+                                  color: _primaryBlue,
                                   fontSize: 11,
                                 ),
                               ),
@@ -626,66 +438,13 @@ class _DiscountBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      color: const Color(0xFFFFF1A8),
+      color: _ProductsScreenState._lightBlue,
       child: Text(
         '-$discount%',
         style: const TextStyle(
-          color: _ProductsScreenState._shopeeOrange,
+          color: _ProductsScreenState._primaryBlue,
           fontSize: 11,
           fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _TopBadge extends StatelessWidget {
-  const _TopBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 34,
-      height: 32,
-      alignment: Alignment.center,
-      color: _ProductsScreenState._shopeeOrange,
-      child: const Text(
-        'TOP',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  final String message;
-
-  const _ErrorState({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 48,
-              color: _ProductsScreenState._shopeeOrange,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ],
         ),
       ),
     );

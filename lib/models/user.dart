@@ -22,7 +22,7 @@ class User {
       email: json['email'] ?? '',
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
-      token: json['token'] ?? '',
+      token: json['accessToken'] ?? json['token'] ?? '',
     );
   }
 }

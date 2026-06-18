@@ -92,22 +92,12 @@ class _LoginScreenState extends State<LoginScreen> {
             const Column(
               children: [
                 Text(
-                  'Credenciais:',
+                  'Credencial DummyJSON:',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 Text(
-                  'aluno / aluno',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                Text(
-                  'josé / josé123',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                Text(
-                  'maria / 123maria',
+                  'emilys / emilyspass',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),

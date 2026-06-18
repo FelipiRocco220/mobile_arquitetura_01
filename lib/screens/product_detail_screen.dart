@@ -107,7 +107,9 @@ class ProductDetailScreen extends StatelessWidget {
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                   ),
                   label: Text(
-                    isFavorite ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos',
+                    isFavorite
+                        ? 'Remover dos Favoritos'
+                        : 'Adicionar aos Favoritos',
                   ),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
